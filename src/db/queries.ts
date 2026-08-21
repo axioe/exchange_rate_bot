@@ -106,3 +106,13 @@ export function getSupportedCurrencies(): SupportedCurrency[] {
     .all() as SupportedCurrency[];
   return rows;
 }
+
+/** 수동 매핑된 한국어 통화명을 이미 존재하는 통화 코드 행에 덮어쓴다 (신규 코드는 무시). */
+export function setCurrencyKoreanNames(names: Record<string, string>): void {
+  const db = getDb();
+  const stmt = db.prepare(`UPDATE supported_currency SET name_ko = ? WHERE code = ?`);
+  const applyAll = db.transaction((entries: [string, string][]) => {
+    for (const [code, nameKo] of entries) stmt.run(nameKo, code);
+  });
+  applyAll(Object.entries(names));
+}

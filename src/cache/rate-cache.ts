@@ -11,11 +11,13 @@ import {
   getHistoricalRateRange,
   getLatestRate as dbGetLatestRate,
   getSupportedCurrencies as dbGetSupportedCurrencies,
+  setCurrencyKoreanNames,
   upsertHistoricalRate,
   upsertHistoricalRates,
   upsertLatestRate,
   upsertSupportedCurrencies,
 } from '../db/queries.js';
+import { CURRENCY_NAMES_KO } from '../data/currency-names-ko.js';
 import type { HistoricalRate, LatestRate, SupportedCurrency } from '../types/currency.js';
 import { logger } from '../utils/logger.js';
 import { MemoryCache } from './memory-cache.js';
@@ -161,6 +163,7 @@ export async function getCachedCurrencies(): Promise<SupportedCurrency[]> {
       updatedAt,
     }));
     upsertSupportedCurrencies(list);
+    setCurrencyKoreanNames(CURRENCY_NAMES_KO);
     // name_ko는 upsert 시 보존되므로(수동 매핑 데이터), 병합된 최신 상태를 다시 읽어 반환한다.
     const merged = dbGetSupportedCurrencies();
     currenciesMemCache.set('all', merged);
