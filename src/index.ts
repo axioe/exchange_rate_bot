@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { commands } from './commands/index.js';
+import { schedulePrewarmJob } from './scheduler/prewarm.js';
 import { logger } from './utils/logger.js';
 
 const token = process.env.DISCORD_BOT_TOKEN;
@@ -14,6 +15,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
 client.once(Events.ClientReady, (readyClient) => {
   logger.info(`디스코드 로그인 완료: ${readyClient.user.tag}`);
+  schedulePrewarmJob();
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
